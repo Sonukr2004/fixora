@@ -28,9 +28,11 @@ Severity: {severity}
 
 ## Instructions
 1. Produce a minimal, correct unified diff (git diff format) that fixes the bug.
-2. Only modify what is necessary — do not refactor unrelated code.
-3. Respond with ONLY the unified diff, starting with `---` and ending with the last `+` line.
-4. Do NOT include any explanation or markdown — raw diff only.
+2. Use the EXACT file paths from the snippets above (e.g. `--- a/main.py` / `+++ b/main.py`). Never invent filenames.
+3. Context lines must be real code copied from the snippets — no placeholders like "existing code...".
+4. Only modify what is necessary — do not refactor unrelated code.
+5. Respond with ONLY the unified diff, starting with `---` and ending with the last `+` line.
+6. Do NOT include any explanation or markdown — raw diff only.
 """
 
 TEST_PROMPT = """

@@ -310,10 +310,12 @@ export default function Evaluator() {
 
             {/* ═══ NO PR NOTICE ═══ */}
             {!prLink && (
-              <div style={{ background: "rgba(var(--accent-yellow-rgb), 0.06)", border: "1px solid rgba(var(--accent-yellow-rgb), 0.2)", borderRadius: "10px", padding: "14px 18px" }}>
-                <p style={{ fontSize: "13px", fontWeight: "700", color: "var(--accent-yellow)", marginBottom: "4px" }}>🔗 PR Not Yet Created</p>
+              <div style={{ background: evalData?.pr_error ? "rgba(239,68,68,0.06)" : "rgba(var(--accent-yellow-rgb), 0.06)", border: `1px solid ${evalData?.pr_error ? "rgba(239,68,68,0.3)" : "rgba(var(--accent-yellow-rgb), 0.2)"}`, borderRadius: "10px", padding: "14px 18px" }}>
+                <p style={{ fontSize: "13px", fontWeight: "700", color: evalData?.pr_error ? "var(--accent-red)" : "var(--accent-yellow)", marginBottom: "4px" }}>
+                  {evalData?.pr_error ? "PR Creation Failed" : "PR Not Yet Created"}
+                </p>
                 <p style={{ fontSize: "12px", color: "var(--text-muted-dark)", lineHeight: 1.6 }}>
-                  Re-run the pipeline to generate a draft PR on GitHub. The evaluator will commit the patch diff to a new branch and open the PR automatically.
+                  {evalData?.pr_error || "The pipeline did not create a pull request."}
                 </p>
               </div>
             )}

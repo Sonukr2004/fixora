@@ -10,12 +10,13 @@ NOTE: All state is held in-memory (_state dict) — single-session only.
 Updated: 2026-04-02
 """
 import logging
+import uuid
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.graph import run_pipeline
-from app.tools.github_client import get_issue, get_historical_context
+from app.tools.github_client import get_issue as fetch_github_issue, get_historical_context
 
 logger = logging.getLogger("fixora.api")
 router = APIRouter()
@@ -52,7 +53,7 @@ async def index_and_run(req: RunRequest):
     issue_body  = req.issue_body.strip()
     if not issue_title:
         try:
-            gh_issue   = get_issue(req.repo_url, req.issue_number)
+            gh_issue   = fetch_github_issue(req.repo_url, req.issue_number)
             issue_title = gh_issue["title"]
             issue_body  = issue_body or gh_issue["body"]
             logger.info(f"[API] Auto-fetched issue #{req.issue_number}: {issue_title!r}")
@@ -83,6 +84,7 @@ async def index_and_run(req: RunRequest):
 
     initial_state = {
         "repo_url": req.repo_url,
+        "run_id": uuid.uuid4().hex[:8],
         "issue_event": {},
         "issue_number": req.issue_number,
         "issue_title": issue_title,
@@ -175,7 +177,10 @@ async def get_evaluate():
         # PR metadata
         "pr_link": _state.get("pr_url", ""),
         "pr_title": _state.get("pr_title", ""),
-        "branch_name": f"fixora/issue-{issue_num}",
+        "branch_name": _state.get("pr_branch_name", ""),
+        "pr_error": _state.get("pr_error", ""),
+        "patch_applied": _state.get("patch_applied", False),
+        "test_passed": _state.get("test_passed", False),
     }
 
 

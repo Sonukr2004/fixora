@@ -139,12 +139,13 @@ class TestFullPipeline:
             ]),
             patch("app.tools.llm_client.get_llm_client") as mock_llm_factory,
             patch("app.tools.code_applicator.apply_patch", return_value=True),
-            patch("app.tools.github_client.create_pull_request",
+            patch("app.tools.github_client.create_pr_with_patch",
                   return_value=("https://github.com/test/repo/pull/1", 1)),
         ):
             mock_llm = AsyncMock()
             mock_llm.ainvoke = AsyncMock(side_effect=[
                 MagicMock(content=fake_classification),   # Phase 2 classification
+                MagicMock(content="8"),                   # Localizer reranking
                 MagicMock(content=fake_diff),             # Phase 4 patch
                 MagicMock(content=fake_test),             # Phase 4 test
                 MagicMock(content='{"score": 0.88, "reasoning": "Clean minimal fix"}'),  # Phase 5 eval

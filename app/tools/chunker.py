@@ -44,6 +44,8 @@ def chunk_repository(repo_path: str) -> list[dict]:
 
     documents: list[dict] = []
 
+    repo_root = Path(repo_path).resolve()
+
     for file_path in files:
         ext = Path(file_path).suffix
         language = LANGUAGE_MAP.get(ext, "python")
@@ -54,6 +56,13 @@ def chunk_repository(repo_path: str) -> list[dict]:
 
             if not content.strip():
                 continue
+
+            # Store repo-relative paths so patches/PRs target GitHub paths, not /tmp clones
+            abs_path = Path(file_path).resolve()
+            try:
+                relative_path = str(abs_path.relative_to(repo_root)).replace("\\", "/")
+            except ValueError:
+                relative_path = abs_path.name
 
             lines = content.splitlines()
             
@@ -67,7 +76,7 @@ def chunk_repository(repo_path: str) -> list[dict]:
                     snippet = snippet[:MAX_CHARS]
                 
                 documents.append({
-                    "file_path": file_path,
+                    "file_path": relative_path,
                     "start_line": i + 1,
                     "end_line": min(i + CHUNK_LINES, len(lines)),
                     "snippet": snippet,

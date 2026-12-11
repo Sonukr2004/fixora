@@ -128,10 +128,16 @@ async def localizer_node(state: FixoraState) -> FixoraState:
         snippets = query_index(query, collection_name, top_k=TOP_K)
         logger.info(f"[Localizer] Retrieved {len(snippets)} snippets.")
 
+        repo_path = (state.get("repo_local_path") or "").rstrip("/").replace("\\", "/")
+
         # De-duplicate by file path and keep best score per file
         seen: dict[str, dict] = {}
         for s in snippets:
-            fp = s["file_path"]
+            fp = (s.get("file_path") or "unknown").replace("\\", "/")
+            # Normalize absolute clone paths → repo-relative (for older indexes)
+            if repo_path and fp.startswith(repo_path + "/"):
+                fp = fp[len(repo_path) + 1:]
+            s = {**s, "file_path": fp}
             if fp not in seen or s["score"] > seen[fp]["score"]:
                 seen[fp] = s
 

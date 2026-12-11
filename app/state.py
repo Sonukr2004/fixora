@@ -11,6 +11,7 @@ from typing import TypedDict, Optional
 class FixoraState(TypedDict, total=False):
     # ── Input ──────────────────────────────────────────────────────────────────
     repo_url: str                   # e.g. "https://github.com/owner/repo"
+    run_id: str                     # Unique pipeline run identifier
     repo_local_path: str            # Local clone path on disk
     issue_event: dict               # Raw GitHub webhook payload
 
@@ -40,6 +41,8 @@ class FixoraState(TypedDict, total=False):
     test_passed: bool
     pr_url: str                     # URL of the created GitHub PR
     pr_number: int
+    pr_branch_name: str
+    pr_error: Optional[str]
 
     # ── Control / Error ───────────────────────────────────────────────────────
     error: Optional[str]
